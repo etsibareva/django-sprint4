@@ -35,13 +35,17 @@ def with_comment_count(posts):
             0,
             output_field=IntegerField(),
         )
-    )
+    ).order_by(*Post._meta.ordering)
+
+
+def paginate(posts, request):
+    paginator = Paginator(posts, POSTS_BY_PAGE)
+    return paginator.get_page(request.GET.get('page'))
 
 
 def index(request):
     post_list = with_comment_count(filtered_select_posts(Post.objects))
-    paginator = Paginator(post_list, POSTS_BY_PAGE)
-    page_obj = paginator.get_page(request.GET.get('page'))
+    page_obj = paginate(post_list, request)
     return render(request, 'blog/index.html', {'page_obj': page_obj})
 
 
@@ -68,8 +72,7 @@ def category_posts(request, category_slug):
         Category, slug=category_slug, is_published=True
     )
     post_list = with_comment_count(filtered_select_posts(category.posts))
-    paginator = Paginator(post_list, POSTS_BY_PAGE)
-    page_obj = paginator.get_page(request.GET.get('page'))
+    page_obj = paginate(post_list, request)
     return render(request, 'blog/category.html', {
         'page_obj': page_obj,
         'category': category
@@ -78,7 +81,7 @@ def category_posts(request, category_slug):
 
 def profile(request, username):
     user = get_object_or_404(User, username=username)
-    posts = Post.objects.filter(author=user).select_related(
+    posts = user.posts.select_related(
         'author', 'category', 'location'
     )
     if request.user != user:
@@ -88,10 +91,7 @@ def profile(request, username):
             category__is_published=True,
         )
     posts = with_comment_count(posts)
-
-    paginator = Paginator(posts, POSTS_BY_PAGE)
-    page_obj = paginator.get_page(request.GET.get('page'))
-
+    page_obj = paginate(posts, request)
     return render(request, 'blog/profile.html', {
         'profile': user,
         'page_obj': page_obj,

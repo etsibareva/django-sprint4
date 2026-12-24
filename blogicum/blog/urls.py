@@ -22,7 +22,7 @@ urlpatterns = [
     path('posts/<int:post_id>/', post_detail, name='post_detail'),
     path('category/<slug:category_slug>/', category_posts,
          name='category_posts'),
-    path('profile/edit/', edit_profile, name='edit_profile'),
+    path('profile/me/edit/', edit_profile, name='edit_profile'),
     path('profile/<str:username>/', profile, name='profile'),
     path('', index, name='index'),
 ]
